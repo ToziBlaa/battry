@@ -4,6 +4,16 @@ Petit widget pour la barre des tâches Windows 11 : le pourcentage de batterie d
 
 Pour le moment : manette DualSense et DualSense Edge (Bluetooth ou USB).
 
+## Aperçu
+
+Dans la barre des tâches :
+
+![Le widget dans la barre des tâches : manette, jauge et 25 %](docs/barre-des-taches.png)
+
+| Menu du clic droit | Installeur |
+|---|---|
+| ![Menu du clic droit](docs/menu.png) | ![Fenêtre d'installation](docs/installeur.png) |
+
 ## Installation
 
 **[Télécharger battry-setup.exe](https://github.com/ToziBlaa/battry/releases/latest/download/battry-setup.exe)** puis le lancer : ce seul fichier installe tout. Aucun droit administrateur nécessaire.
