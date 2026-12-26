@@ -6,7 +6,11 @@ Pour le moment : manette DualSense et DualSense Edge (Bluetooth ou USB).
 
 ## Installation
 
-Lancer `dist/battry-setup.exe`. Aucun droit administrateur nécessaire. Désinstallation depuis Paramètres > Applications.
+**[Télécharger battry-setup.exe](https://github.com/ToziBlaa/battry/releases/latest/download/battry-setup.exe)** puis le lancer : ce seul fichier installe tout. Aucun droit administrateur nécessaire.
+
+Windows peut afficher « Windows a protégé votre ordinateur », car le fichier n'est pas signé : « Informations complémentaires » puis « Exécuter quand même ».
+
+Désinstallation depuis Paramètres > Applications.
 
 ## Utilisation
 
