@@ -1,5 +1,36 @@
 # battry
 
-Petit widget pour la barre des tâches Windows 11 : le pourcentage de batterie des périphériques.
+Petit widget pour la barre des tâches Windows 11 : le pourcentage de batterie des périphériques, à gauche des icônes système.
 
-Pour le moment : manette DualSense (Bluetooth ou USB).
+Pour le moment : manette DualSense et DualSense Edge (Bluetooth ou USB).
+
+## Installation
+
+Lancer `dist/battry-setup.exe`. Aucun droit administrateur nécessaire. Désinstallation depuis Paramètres > Applications.
+
+## Utilisation
+
+- Le widget n'apparaît que lorsqu'une manette est connectée.
+- Clic droit : détail, actualiser, lancement au démarrage, quitter.
+- Glisser à gauche ou à droite pour le déplacer.
+- Masqué quand une application est en plein écran.
+
+## Limites
+
+- La manette ne donne sa batterie que par paliers de 10 % (5, 15, 25 … 95, 100).
+- En Bluetooth, la lecture peut faire passer la manette en mode « complet » : certains anciens jeux DirectInput ne la voient alors plus jusqu'à ce qu'on l'éteigne et la rallume.
+
+## Compiler
+
+```powershell
+powershell -ExecutionPolicy Bypass -File build.ps1
+```
+
+Utilise le compilateur C# livré avec Windows, rien à installer.
+
+| Fichier | Rôle |
+|---|---|
+| `src/Devices.cs` | lecture de la batterie (HID) |
+| `src/Widget.cs` | affichage sur la barre des tâches |
+| `src/Glyph.cs` | dessin de la manette |
+| `src/Setup.cs` | installeur et désinstalleur |
