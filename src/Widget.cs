@@ -13,7 +13,6 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("battry")]
 [assembly: AssemblyProduct("battry")]
-[assembly: AssemblyVersion("1.0.0.0")]
 
 namespace BatterieWidget
 {
@@ -49,6 +48,7 @@ namespace BatterieWidget
         List<DeviceStatus> latest;
         volatile bool reading;
         int ticks, misses;
+        System.Threading.Timer updates;
 
         public Controller(EventWaitHandle quitSignal)
         {
@@ -59,6 +59,8 @@ namespace BatterieWidget
             timer.Tick += OnTick;
             timer.Start();
             ReadDevices();
+            // Mise à jour : 10 secondes après le lancement, puis toutes les heures.
+            updates = new System.Threading.Timer(delegate { Updater.Check(); }, null, TimeSpan.FromSeconds(10), TimeSpan.FromHours(1));
         }
 
         void OnTick(object sender, EventArgs e)
@@ -91,6 +93,7 @@ namespace BatterieWidget
         void Stop()
         {
             timer.Stop();
+            updates.Dispose();
             widget.Close();
             ExitThread();
         }
@@ -370,6 +373,7 @@ namespace BatterieWidget
                 string line = d.Name + " : " + (d.Percent < 0 ? "?" : d.Percent + " %") + " (" + d.Connection + (d.Charging ? ", en charge" : "") + ")";
                 menu.Items.Add(line).Enabled = false;
             }
+            menu.Items.Add("battry " + Updater.Current).Enabled = false;
             menu.Items.Add(new ToolStripSeparator());
             menu.Items.Add("Actualiser", null, delegate { if (RefreshRequested != null) RefreshRequested(); });
 

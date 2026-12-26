@@ -9,7 +9,6 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("Installation de battry")]
 [assembly: AssemblyProduct("battry")]
-[assembly: AssemblyVersion("1.0.0.0")]
 
 // Installeur et désinstalleur de battry, pour l'utilisateur courant (sans droits administrateur).
 static class Setup
@@ -25,7 +24,8 @@ static class Setup
     [STAThread]
     static int Main(string[] args)
     {
-        bool silent = Array.IndexOf(args, "/silent") >= 0;
+        bool update = Array.IndexOf(args, "/update") >= 0;   // lancé par le widget lui-même
+        bool silent = update || Array.IndexOf(args, "/silent") >= 0;
         bool uninstall = Array.IndexOf(args, "/uninstall") >= 0;
         Application.EnableVisualStyles();
         try
@@ -35,6 +35,12 @@ static class Setup
                 if (!silent && MessageBox.Show("Désinstaller battry ?", "battry", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return 1;
                 Uninstall();
                 if (!silent) MessageBox.Show("battry a été désinstallé.", "battry");
+            }
+            else if (update)
+            {
+                // On garde le choix de l'utilisateur pour le lancement au démarrage.
+                using (RegistryKey key = Registry.CurrentUser.OpenSubKey(RUN_KEY))
+                    Install(key != null && key.GetValue("battry") != null);
             }
             else if (silent)
             {
@@ -51,6 +57,8 @@ static class Setup
         }
         catch (Exception e)
         {
+            // Une mise à jour ratée ne doit pas laisser l'utilisateur sans widget.
+            if (update && File.Exists(App)) Process.Start(App);
             if (!silent) MessageBox.Show("Échec : " + e.Message, "battry", MessageBoxButtons.OK, MessageBoxIcon.Error);
             return 2;
         }
@@ -111,7 +119,7 @@ static class Setup
         using (RegistryKey key = Registry.CurrentUser.CreateSubKey(UNINSTALL_KEY))
         {
             key.SetValue("DisplayName", "battry");
-            key.SetValue("DisplayVersion", "1.0.0");
+            key.SetValue("DisplayVersion", Assembly.GetExecutingAssembly().GetName().Version.ToString(3));
             key.SetValue("Publisher", "ToziBlaa");
             key.SetValue("DisplayIcon", App);
             key.SetValue("InstallLocation", Folder);

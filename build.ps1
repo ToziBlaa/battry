@@ -1,10 +1,13 @@
 ﻿# Compile le widget puis l'installeur avec le compilateur C# livré avec Windows.
+# La version vient du fichier VERSION.
+param([string]$Version, [string]$Dist)
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
 $csc = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 $build = Join-Path $root 'build'
-$dist = Join-Path $root 'dist'
-New-Item -ItemType Directory -Force $build, $dist, (Join-Path $root 'assets') | Out-Null
+if (-not $Dist) { $Dist = Join-Path $root 'dist' }
+if (-not $Version) { $Version = (Get-Content (Join-Path $root 'VERSION') -TotalCount 1).Trim() }
+New-Item -ItemType Directory -Force $build, $Dist, (Join-Path $root 'assets') | Out-Null
 
 # Icône : dessinée une seule fois à partir du même tracé que le widget.
 $ico = Join-Path $root 'assets\battry.ico'
@@ -40,12 +43,13 @@ if (-not (Test-Path $ico)) {
     [System.IO.File]::WriteAllBytes($ico, $out.ToArray())
 }
 
+Set-Content "$build\Version.cs" "[assembly: System.Reflection.AssemblyVersion(`"$Version.0`")]"
 $common = '/nologo', '/codepage:65001', '/target:winexe', '/optimize+', "/win32icon:$ico"
 
-& $csc @common "/out:$build\battry.exe" "$root\src\Widget.cs" "$root\src\Devices.cs" "$root\src\Glyph.cs"
+& $csc @common "/out:$build\battry.exe" "$root\src\Widget.cs" "$root\src\Devices.cs" "$root\src\Glyph.cs" "$root\src\Updater.cs" "$build\Version.cs"
 if ($LASTEXITCODE -ne 0) { throw 'Compilation du widget en échec' }
 
-& $csc @common "/out:$dist\battry-setup.exe" "/resource:$build\battry.exe,battry.exe" "$root\src\Setup.cs"
+& $csc @common "/out:$Dist\battry-setup.exe" "/resource:$build\battry.exe,battry.exe" "$root\src\Setup.cs" "$build\Version.cs"
 if ($LASTEXITCODE -ne 0) { throw "Compilation de l'installeur en échec" }
 
-Get-Item "$dist\battry-setup.exe" | ForEach-Object { "OK : $($_.FullName) ($([math]::Round($_.Length / 1KB)) Ko)" }
+Get-Item "$Dist\battry-setup.exe" | ForEach-Object { "OK : $($_.FullName) ($([math]::Round($_.Length / 1KB)) Ko)" }

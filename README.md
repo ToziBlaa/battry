@@ -22,6 +22,10 @@ Windows peut afficher « Windows a protégé votre ordinateur », car le fichier
 
 Désinstallation depuis Paramètres > Applications.
 
+## Mises à jour
+
+Automatiques à partir de la version 1.1.0 : le widget installe seul la dernière release, au lancement puis toutes les heures.
+
 ## Utilisation
 
 - Le widget n'apparaît que lorsqu'une manette est connectée.
@@ -47,4 +51,7 @@ Utilise le compilateur C# livré avec Windows, rien à installer.
 | `src/Devices.cs` | lecture de la batterie (HID) |
 | `src/Widget.cs` | affichage sur la barre des tâches |
 | `src/Glyph.cs` | dessin de la manette |
+| `src/Updater.cs` | mise à jour automatique |
 | `src/Setup.cs` | installeur et désinstalleur |
+
+Publier une nouvelle version : changer le numéro dans `VERSION`, puis lancer `release.ps1`.
